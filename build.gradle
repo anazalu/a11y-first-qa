@@ -1,0 +1,197 @@
+// Shared settings for all modules: core, api, web, mobile, e2e.
+// Module build files only add their own dependencies (and, for e2e and mobile, their own test task).
+//
+// Test code layout in every module:
+//   src/testFixtures  reusable Cucumber steps, hooks and scenario-scoped state, shared with other modules
+//   src/test          the module's Cucumber runner and .feature files
+//
+// Test tasks:
+//   ./gradlew test         core unit tests + api + web scenarios (the default, also part of "build")
+//   ./gradlew e2eTest      e2e journeys
+//   ./gradlew mobileTest   real-device scenarios (needs Appium)
+
+buildscript {
+    repositories {
+        mavenCentral()
+    }
+    dependencies {
+        // Used by the cucumberHtmlReport tasks below; not on any test classpath.
+        classpath libs.cucumber.reporting
+    }
+}
+
+import org.gradle.api.services.BuildService
+import org.gradle.api.services.BuildServiceParameters
+
+def cucumberModules = ['api', 'web', 'mobile', 'e2e']
+
+// Loads the cucumber-reporting classes from the buildscript classpath when the report task runs. The classes are
+// looked up by name, not written as types, because editors (VS Code's Gradle support) don't see the buildscript
+// classpath and would report "unable to resolve class" although Gradle builds fine.
+def reportClassLoader = buildscript.classLoader
+
+// The root project's version catalog, used in subprojects {} below (Gradle 10 drops implicit lookup of "libs").
+def catalog = libs
+
+// Modules whose scenarios run in parallel. Mobile stays sequential: one scenario per real device.
+def parallelModules = ['api', 'web', 'e2e']
+
+// Modules that start browsers. Their test tasks never run at the same time, so the number of
+// browsers stays at -Dthreads even though Gradle builds modules in parallel.
+def browserModules = ['web', 'e2e']
+
+/** Lets only one browser test task run at a time (see browserModules). */
+abstract class BrowserSlot implements BuildService<BuildServiceParameters.None> {
+}
+
+def browserSlot = gradle.sharedServices.registerIfAbsent('browserSlot', BrowserSlot) {
+    maxParallelUsages = 1
+}
+
+// Modules with real-device scenarios. Their test tasks never run at the same time: each run may start
+// its own Appium, and a device takes one session at a time ("./gradlew e2eTest mobileTest").
+def deviceModules = ['mobile', 'e2e']
+
+/** Lets only one device test task run at a time (see deviceModules). */
+abstract class DeviceSlot implements BuildService<BuildServiceParameters.None> {
+}
+
+def deviceSlot = gradle.sharedServices.registerIfAbsent('deviceSlot', DeviceSlot) {
+    maxParallelUsages = 1
+}
+
+subprojects {
+    apply plugin: 'java-library'
+    apply plugin: 'java-test-fixtures'
+
+    group = 'io.github.anazalu.qa'
+    version = '0.1.0-SNAPSHOT'
+
+    java {
+        // Gradle finds or downloads JDK 25 (foojay plugin in settings.gradle), whatever JDK runs Gradle itself.
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(25)
+        }
+    }
+
+    repositories {
+        mavenCentral()
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+    }
+
+    dependencies {
+        api catalog.slf4j.api
+
+        testImplementation platform(catalog.junit.bom)
+        testImplementation catalog.junit.jupiter
+        testImplementation catalog.assertj.core
+        testRuntimeOnly catalog.junit.platform.launcher
+        testRuntimeOnly catalog.logback.classic
+    }
+
+    // Settings given on the command line with -Dkey=value are passed on to the test JVM.
+    // Example: ./gradlew e2eTest -Dcucumber.filter.tags=@smoke -Ddevice=iphone-13 -Dbrowser=webkit
+    def passThrough = [
+            'env', 'base.url', 'api.base.url',
+            'browser', 'headless', 'device', 'locale', 'timeout.ms',
+            'appium.url', 'appium.start', 'appium.js', 'appium.home', 'android.home', 'platform', 'udid',
+            'cucumber.filter.tags'
+    ]
+
+    // After every Cucumber test task, also when scenarios failed: an HTML overview report with pie charts
+    // (features, scenarios, steps) and the screenshots the hooks attach to failed scenarios.
+    // Open build/reports/cucumber/cucumber-html-reports/overview-features.html.
+    if (project.name in cucumberModules) {
+        def cucumberJson = layout.buildDirectory.file('reports/cucumber/cucumber.json')
+        def reportDir = layout.buildDirectory.dir('reports/cucumber')
+        def moduleName = project.name
+        def moduleTestTasks = tasks.withType(Test)
+        def htmlReport = tasks.register('cucumberHtmlReport') {
+            group = 'reporting'
+            description = 'Builds the Cucumber HTML overview report (pie charts, screenshots) from cucumber.json.'
+            // Only after a test task of this module really ran (mobile and e2e disable "test"), so the
+            // report never shows an old cucumber.json as new.
+            onlyIf { cucumberJson.get().asFile.exists() && moduleTestTasks.any { it.state.didWork } }
+            doLast {
+                def configurationClass = reportClassLoader.loadClass('net.masterthought.cucumber.Configuration')
+                def config = configurationClass.getConstructor(File, String).newInstance(reportDir.get().asFile, 'a11y-first-qa')
+                config.addClassifications('Module', moduleName)
+                config.addClassifications('Environment', System.getProperty('env') ?: System.getenv('TEST_ENV') ?: 'test')
+                ['browser', 'device', 'platform'].each { key ->
+                    def value = System.getProperty(key)
+                    if (value) {
+                        config.addClassifications(key.capitalize(), value)
+                    }
+                }
+                reportClassLoader.loadClass('net.masterthought.cucumber.ReportBuilder')
+                        .getConstructor(List, configurationClass)
+                        .newInstance([cucumberJson.get().asFile.absolutePath], config)
+                        .generateReports()
+                logger.lifecycle("Cucumber report: ${reportDir.get().file('cucumber-html-reports/overview-features.html').asFile.toURI()}")
+            }
+        }
+        tasks.withType(Test).configureEach {
+            finalizedBy htmlReport
+        }
+    }
+
+    tasks.withType(Test).configureEach {
+        useJUnitPlatform()
+        jvmArgs '-Dfile.encoding=UTF-8'
+
+        // Cucumber needs no Guice AOP. Turning off its bytecode generation avoids sun.misc.Unsafe warnings on Java 25.
+        systemProperty 'guice_bytecode_gen_option', 'DISABLED'
+
+        passThrough.each { key ->
+            def value = System.getProperty(key)
+            if (value != null) {
+                systemProperty key, value
+            }
+        }
+
+        // Parallel scenarios: -Dthreads=N (default 4, use 1 for sequential runs while debugging).
+        if (project.name in parallelModules) {
+            def threads = (System.getProperty('threads') ?: '4') as int
+            systemProperty 'cucumber.execution.parallel.enabled', threads > 1
+            systemProperty 'cucumber.execution.parallel.config.strategy', 'fixed'
+            systemProperty 'cucumber.execution.parallel.config.fixed.parallelism', threads
+            systemProperty 'cucumber.execution.parallel.config.fixed.max-pool-size', threads
+        }
+
+        if (project.name in browserModules) {
+            usesService(browserSlot)
+        }
+        if (project.name in deviceModules) {
+            usesService(deviceSlot)
+        }
+
+        testLogging {
+            events 'passed', 'skipped', 'failed'
+            exceptionFormat = 'full'
+        }
+
+        // UI and API tests depend on external systems, so never treat them as up to date.
+        outputs.upToDateWhen { false }
+
+        // Cucumber owns the reports in these modules (build/reports/cucumber).
+        if (project.name in cucumberModules) {
+            reports.html.required = false
+            reports.junitXml.required = false
+        }
+    }
+}
+
+// ./gradlew test e2eTest cucumberReports  ->  build/reports/cucumber/<module>/cucumber.html
+tasks.register('cucumberReports', Copy) {
+    group = 'reporting'
+    description = 'Collects the Cucumber reports of all modules into build/reports/cucumber.'
+    cucumberModules.each { name ->
+        from(project(":$name").layout.buildDirectory.dir('reports/cucumber')) {
+            into name
+        }
+    }
+    into layout.buildDirectory.dir('reports/cucumber')
+}

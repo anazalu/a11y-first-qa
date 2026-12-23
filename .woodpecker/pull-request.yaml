@@ -1,0 +1,42 @@
+# Fast feedback on every pull request and on pushes to main:
+# build -> API tests -> web + accessibility tests -> e2e smoke journeys.
+#
+# Required secrets (Woodpecker repo settings): base_url, api_base_url
+# The Playwright image tag must match the playwright version in gradle/libs.versions.toml.
+# If an image's JDK is older than 25, Gradle downloads JDK 25 into GRADLE_USER_HOME (toolchain in build.gradle).
+# Woodpecker doesn't keep report files itself; add an upload step (for example an S3/MinIO plugin)
+# for **/build/reports and **/build/traces when you need them after the run.
+
+when:
+  - event: pull_request
+  - event: push
+    branch: main
+
+steps:
+  - name: build
+    image: eclipse-temurin:25-jdk
+    environment:
+      GRADLE_USER_HOME: .gradle-home
+    commands:
+      - ./gradlew --no-daemon assemble testClasses :core:test
+
+  - name: api-tests
+    image: eclipse-temurin:25-jdk
+    environment:
+      GRADLE_USER_HOME: .gradle-home
+      API_BASE_URL:
+        from_secret: api_base_url
+    commands:
+      - ./gradlew --no-daemon :api:test -Dcucumber.filter.tags=@smoke
+
+  - name: web-and-accessibility
+    image: mcr.microsoft.com/playwright/java:v1.65.1-noble
+    environment:
+      GRADLE_USER_HOME: .gradle-home
+      HEADLESS: "true"
+      BASE_URL:
+        from_secret: base_url
+      API_BASE_URL:
+        from_secret: api_base_url
+    commands:
+      - ./gradlew --no-daemon :web:test :e2e:e2eTest -Dcucumber.filter.tags=@smoke

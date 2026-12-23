@@ -1,0 +1,19 @@
+description = 'Shared configuration, test data, the Cucumber stack and generic hooks. No UI or API libraries here.'
+
+dependencies {
+    // Every module gets the same Cucumber stack through testFixtures(project(':core')).
+    testFixturesApi platform(libs.junit.bom)
+    testFixturesApi platform(libs.cucumber.bom)
+    testFixturesApi libs.cucumber.java
+    testFixturesApi libs.cucumber.junit.platform.engine
+    testFixturesApi libs.cucumber.guice
+    testFixturesApi libs.guice
+    testFixturesApi libs.guava
+    testFixturesApi libs.junit.platform.suite
+    testFixturesApi libs.assertj.core
+
+    // Cucumber 8 needs a JSON library to write its reports (same Jackson 2 as the api module).
+    testFixturesRuntimeOnly platform(libs.jackson.bom)
+    testFixturesRuntimeOnly libs.jackson.databind
+    testFixturesRuntimeOnly libs.jackson.datatype.jdk8
+}

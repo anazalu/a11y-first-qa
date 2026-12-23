@@ -1,0 +1,34 @@
+# Full web regression across browser engines, every night (create a cron job named "nightly"
+# in the Woodpecker repo settings) or started by hand.
+
+when:
+  - event: cron
+    cron: nightly
+  - event: manual
+
+steps:
+  - name: chromium
+    image: mcr.microsoft.com/playwright/java:v1.65.1-noble
+    environment:
+      GRADLE_USER_HOME: .gradle-home
+      HEADLESS: "true"
+      BROWSER: chromium
+      BASE_URL:
+        from_secret: base_url
+      API_BASE_URL:
+        from_secret: api_base_url
+    commands:
+      - ./gradlew --no-daemon :api:test :web:test :e2e:e2eTest
+
+  - name: webkit
+    image: mcr.microsoft.com/playwright/java:v1.65.1-noble
+    environment:
+      GRADLE_USER_HOME: .gradle-home
+      HEADLESS: "true"
+      BROWSER: webkit
+      BASE_URL:
+        from_secret: base_url
+      API_BASE_URL:
+        from_secret: api_base_url
+    commands:
+      - ./gradlew --no-daemon :web:test :e2e:e2eTest

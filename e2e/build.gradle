@@ -1,0 +1,25 @@
+description = 'Cucumber business journeys that combine api, web and mobile (BE + FE).'
+
+dependencies {
+    testImplementation project(':api')
+    testImplementation project(':web')
+    testImplementation project(':mobile')
+
+    // Reuses the hooks, steps and scenario state of the other modules.
+    testImplementation testFixtures(project(':api'))
+    testImplementation testFixtures(project(':web'))
+    testImplementation testFixtures(project(':mobile'))
+}
+
+// Journeys are slower and need the whole environment, so they are not part of "./gradlew test" or "build".
+// Run them with "./gradlew e2eTest". The code is still compiled by "build".
+tasks.named('test') {
+    enabled = false
+}
+
+tasks.register('e2eTest', Test) {
+    description = 'Runs the e2e Cucumber journeys.'
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+}

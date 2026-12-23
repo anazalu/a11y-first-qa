@@ -1,0 +1,41 @@
+# Real-device tests on the device lab, nightly or by hand.
+# Runs on a Woodpecker agent with the "local" backend that has the phones attached and an
+# Appium server running. iOS needs that agent to be a Mac with Xcode.
+# Register the agent with the label device-lab=true.
+#
+# Required secrets: base_url, appium_url, android_udid, ios_udid
+
+when:
+  - event: cron
+    cron: nightly
+  - event: manual
+
+labels:
+  device-lab: "true"
+
+steps:
+  - name: android-chrome
+    image: bash
+    environment:
+      PLATFORM: android
+      BASE_URL:
+        from_secret: base_url
+      APPIUM_URL:
+        from_secret: appium_url
+      UDID:
+        from_secret: android_udid
+    commands:
+      - ./gradlew --no-daemon :mobile:mobileTest
+
+  - name: ios-safari
+    image: bash
+    environment:
+      PLATFORM: ios
+      BASE_URL:
+        from_secret: base_url
+      APPIUM_URL:
+        from_secret: appium_url
+      UDID:
+        from_secret: ios_udid
+    commands:
+      - ./gradlew --no-daemon :mobile:mobileTest

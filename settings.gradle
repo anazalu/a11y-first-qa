@@ -1,0 +1,8 @@
+plugins {
+    // Lets Gradle download the Java 25 toolchain when it isn't installed (locally and in CI).
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+rootProject.name = 'a11y-first-qa'
+
+include 'core', 'api', 'web', 'mobile', 'e2e'

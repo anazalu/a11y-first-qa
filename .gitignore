@@ -1,0 +1,9 @@
+.gradle/
+.gradle-home/
+build/
+out/
+*.iml
+.idea/
+.DS_Store
+local.properties
+HANDOFF.md
