@@ -1,4 +1,4 @@
-// Shared settings for all modules: core, buyer-api, buyer-web, buyer-mobile, staff-api, staff-web, e2e.
+// Shared settings for all modules: core, web-core, buyer-api, buyer-web, buyer-mobile, staff-api, staff-web, e2e.
 // Module build files only add their own dependencies (and, for e2e and buyer-mobile, their own test task).
 //
 // Test code layout in every module:

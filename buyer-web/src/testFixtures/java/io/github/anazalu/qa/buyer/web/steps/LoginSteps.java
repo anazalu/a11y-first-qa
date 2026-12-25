@@ -1,4 +1,4 @@
-package io.github.anazalu.qa.e2e.steps;
+package io.github.anazalu.qa.buyer.web.steps;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
@@ -7,16 +7,12 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import io.github.anazalu.qa.buyer.api.model.NewUser;
 import io.github.anazalu.qa.buyer.api.steps.UserWorld;
-import io.github.anazalu.qa.buyer.web.driver.DeviceProfile;
-import io.github.anazalu.qa.buyer.web.driver.WebSession;
 import io.github.anazalu.qa.buyer.web.pages.AccountPage;
 import io.github.anazalu.qa.buyer.web.pages.LoginPage;
-import io.github.anazalu.qa.buyer.web.steps.WebWorld;
+import io.github.anazalu.qa.web.driver.DeviceProfile;
+import io.github.anazalu.qa.web.driver.WebSession;
 
-/**
- * Journey steps that need more than one module: the user comes from the API,
- * the login happens in the browser. Single-module steps live in that module's steps package.
- */
+/** Login through the login form. The user comes from the API: registering through the UI is not what these scenarios check. */
 public class LoginSteps {
 
     private final WebWorld web;

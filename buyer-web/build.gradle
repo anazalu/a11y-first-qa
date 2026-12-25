@@ -1,9 +1,9 @@
-description = 'Playwright browser layer, buyer page objects, device emulation, axe-core scans and web scenarios.'
+description = 'Buyer page objects and web scenarios.'
 
 dependencies {
-    api project(':core')
-    api libs.playwright
-    api libs.axe.playwright
+    api project(':web-core')
+    // For setup only: scenarios create their users through the API.
+    api project(':buyer-api')
 
-    testFixturesApi testFixtures(project(':core'))
+    testFixturesApi testFixtures(project(':buyer-api'))
 }

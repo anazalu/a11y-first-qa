@@ -1,0 +1,7 @@
+description = 'Shared browser layer for the web modules: Playwright, device emulation, axe-core scans. No pages or steps of one side.'
+
+dependencies {
+    api project(':core')
+    api libs.playwright
+    api libs.axe.playwright
+}

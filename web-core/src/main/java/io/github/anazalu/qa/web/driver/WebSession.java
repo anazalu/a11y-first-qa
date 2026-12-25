@@ -1,4 +1,4 @@
-package io.github.anazalu.qa.buyer.web.driver;
+package io.github.anazalu.qa.web.driver;
 
 import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.Page;

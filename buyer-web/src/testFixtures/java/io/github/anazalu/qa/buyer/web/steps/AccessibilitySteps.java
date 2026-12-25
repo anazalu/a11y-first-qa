@@ -2,9 +2,9 @@ package io.github.anazalu.qa.buyer.web.steps;
 
 import com.google.inject.Inject;
 import io.cucumber.java.en.Then;
-import io.github.anazalu.qa.buyer.web.accessibility.AccessibilityReport;
-import io.github.anazalu.qa.buyer.web.accessibility.AccessibilityScanner;
 import io.github.anazalu.qa.core.hooks.CurrentScenario;
+import io.github.anazalu.qa.web.accessibility.AccessibilityReport;
+import io.github.anazalu.qa.web.accessibility.AccessibilityScanner;
 
 /**
  * Reusable accessibility check for any web journey. The full list of violations

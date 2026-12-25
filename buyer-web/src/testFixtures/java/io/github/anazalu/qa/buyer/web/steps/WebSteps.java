@@ -2,9 +2,9 @@ package io.github.anazalu.qa.buyer.web.steps;
 
 import com.google.inject.Inject;
 import io.cucumber.java.en.Given;
-import io.github.anazalu.qa.buyer.web.driver.DeviceProfile;
 import io.github.anazalu.qa.buyer.web.pages.HomePage;
 import io.github.anazalu.qa.core.config.Config;
+import io.github.anazalu.qa.web.driver.DeviceProfile;
 
 public class WebSteps {
 

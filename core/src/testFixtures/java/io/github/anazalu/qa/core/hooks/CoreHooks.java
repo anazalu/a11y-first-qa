@@ -14,7 +14,8 @@ import org.slf4j.LoggerFactory;
  * Appium, deleting test data) live in each module's steps package, because core must not
  * depend on the buyer or staff modules.
  *
- * Tag conventions: @api, @web, @e2e, @real-device. A scenario whose environment isn't
+ * Tag conventions: @api, @web, @e2e, @real-device, and @api-setup for UI scenarios that create
+ * their data through the API. A scenario whose environment isn't
  * configured is skipped, not failed, so a fresh clone builds green.
  */
 public class CoreHooks {
@@ -39,7 +40,7 @@ public class CoreHooks {
         require(Config.BASE_URL, scenario);
     }
 
-    @Before(value = "@api or @e2e", order = 1)
+    @Before(value = "@api or @api-setup or @e2e", order = 1)
     public void requireApi(Scenario scenario) {
         require(Config.API_BASE_URL, scenario);
     }

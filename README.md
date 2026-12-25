@@ -16,8 +16,9 @@ through one kind of interface; `e2e` tests both sides together.
 | Module | Main code (`src/main`) | Steps and hooks (`src/testFixtures`, shared)              | Runner + features (`src/test`) |
 |----------|-------------------------------------------------|-----------------------------------------------------------|--------------------------------|
 | `core`   | Config, test data                               | Cucumber stack, `CucumberSettings`, `CoreHooks`, `CurrentScenario` | – (JUnit unit tests only) |
+| `web-core` | Playwright manager, device profiles, `BasePage`, axe | –                                          | – |
 | `buyer-api` | RestAssured clients, models                     | `ApiSteps`, `ApiHooks`, `ApiWorld`, `UserWorld`           | `RunApiCucumberTest`, `@api` features |
-| `buyer-web` | Playwright manager, device profiles, pages, axe | `WebSteps`, `AccessibilitySteps`, `WebHooks`, `WebWorld`  | `RunWebCucumberTest`, `@web` features |
+| `buyer-web` | Buyer pages                                     | `WebSteps`, `LoginSteps`, `AccessibilitySteps`, `WebHooks`, `WebWorld`  | `RunWebCucumberTest`, `@web` features |
 | `buyer-mobile` | Appium driver factory, mobile pages       | `MobileSteps`, `MobileHooks`, `MobileWorld`               | `RunMobileCucumberTest`, `@real-device` features |
 | `staff-api` | no code yet | | |
 | `staff-web` | no code yet | | |
@@ -26,7 +27,8 @@ through one kind of interface; `e2e` tests both sides together.
 How it fits together:
 - **A scenario belongs to the module of what it checks, not of what it uses.** A browser scenario that creates its
   user through the API is still a web scenario. `e2e` is only for checking that several parts work together.
-- Dependencies only go one way: `e2e -> buyer-*, staff-* -> core`. UI modules never depend on each other. A module may
+- Dependencies only go one way: `e2e -> buyer-*, staff-* -> core`. UI modules never depend on each other;
+  the browser code they share is in `web-core`. A module may
   depend on an API module for test setup, for example `staff-api -> buyer-api`: only a buyer can place an order.
 - Every module has its own step definitions. In the buyer and staff modules they live in
   `src/testFixtures/.../steps` (Gradle test fixtures), so `e2e` can reuse them. Steps that combine
@@ -50,7 +52,8 @@ After (higher runs first): `WebHooks` / `MobileHooks` (100, screenshot + close) 
 |----------------|------------------------------------------|-----------------------------|
 | `@api`         | API scenario                             | `api.base.url`              |
 | `@web`         | Browser scenario                         | `base.url`                  |
-| `@e2e`         | Journey across API and UI                | `base.url`, `api.base.url`  |
+| `@api-setup`   | UI scenario that creates its data through the API | `api.base.url`     |
+| `@e2e`         | Journey across several parts             | `base.url`, `api.base.url`  |
 | `@real-device` | Real phone through Appium                | `base.url`, `appium.url`    |
 | `@smoke`       | Fast subset for pull requests            | –                           |
 

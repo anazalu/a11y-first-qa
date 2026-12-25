@@ -1,4 +1,4 @@
-package io.github.anazalu.qa.buyer.web.accessibility;
+package io.github.anazalu.qa.web.accessibility;
 
 import com.deque.html.axecore.results.Rule;
 import java.util.List;

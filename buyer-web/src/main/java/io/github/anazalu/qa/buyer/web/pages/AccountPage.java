@@ -3,6 +3,7 @@ package io.github.anazalu.qa.buyer.web.pages;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
+import io.github.anazalu.qa.web.pages.BasePage;
 
 /**
  * What a logged-in OrderFlow user sees: the shop (products and cart) on the home page, with

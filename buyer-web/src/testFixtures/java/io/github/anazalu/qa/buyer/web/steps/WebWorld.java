@@ -1,8 +1,8 @@
 package io.github.anazalu.qa.buyer.web.steps;
 
 import io.cucumber.guice.ScenarioScoped;
-import io.github.anazalu.qa.buyer.web.driver.DeviceProfile;
-import io.github.anazalu.qa.buyer.web.driver.WebSession;
+import io.github.anazalu.qa.web.driver.DeviceProfile;
+import io.github.anazalu.qa.web.driver.WebSession;
 
 /** Holds the browser session of the current scenario. Guice creates a new one per scenario. */
 @ScenarioScoped

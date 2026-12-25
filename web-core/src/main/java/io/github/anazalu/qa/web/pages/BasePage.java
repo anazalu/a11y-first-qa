@@ -1,4 +1,4 @@
-package io.github.anazalu.qa.buyer.web.pages;
+package io.github.anazalu.qa.web.pages;
 
 import com.microsoft.playwright.Page;
 

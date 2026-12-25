@@ -3,6 +3,7 @@ package io.github.anazalu.qa.buyer.web.pages;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
+import io.github.anazalu.qa.web.pages.BasePage;
 
 /**
  * OrderFlow's login form. It is on the home page, next to the registration form, which has the same
