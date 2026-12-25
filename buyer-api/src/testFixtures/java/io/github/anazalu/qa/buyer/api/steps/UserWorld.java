@@ -3,6 +3,7 @@ package io.github.anazalu.qa.buyer.api.steps;
 import io.cucumber.guice.ScenarioScoped;
 import java.util.ArrayList;
 import java.util.List;
+import io.github.anazalu.qa.buyer.api.client.AuthApi;
 import io.github.anazalu.qa.buyer.api.client.UserApi;
 import io.github.anazalu.qa.buyer.api.model.CreatedUser;
 import io.github.anazalu.qa.buyer.api.model.NewUser;
@@ -21,11 +22,13 @@ public class UserWorld {
     private final UserApi userApi = new UserApi();
     private final List<CreatedUser> created = new ArrayList<>();
     private NewUser current;
+    private String accessToken;
 
     public NewUser registerNewUser() {
         NewUser user = NewUser.random();
         created.add(userApi.register(user));
         current = user;
+        accessToken = null;
         return user;
     }
 
@@ -34,6 +37,14 @@ public class UserWorld {
             throw new IllegalStateException("No user created in this scenario");
         }
         return current;
+    }
+
+    /** The current user's token. The user logs in once per scenario; the token is valid for 5 minutes. */
+    public String accessToken() {
+        if (accessToken == null) {
+            accessToken = new AuthApi().accessToken(current());
+        }
+        return accessToken;
     }
 
     /**

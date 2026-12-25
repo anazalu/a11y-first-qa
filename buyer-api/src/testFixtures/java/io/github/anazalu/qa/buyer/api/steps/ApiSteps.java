@@ -6,7 +6,6 @@ import com.google.inject.Inject;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
-import io.github.anazalu.qa.buyer.api.client.AuthApi;
 import io.github.anazalu.qa.buyer.api.client.ProductApi;
 
 /**
@@ -31,8 +30,7 @@ public class ApiSteps {
 
     @When("the user requests the product list through the API")
     public void theUserRequestsTheProductListThroughTheApi() {
-        String token = new AuthApi().accessToken(users.current());
-        api.remember(new ProductApi().list(token));
+        api.remember(new ProductApi().list(users.accessToken()));
     }
 
     @Then("the API responds with status {int}")
