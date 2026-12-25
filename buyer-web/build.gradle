@@ -1,0 +1,9 @@
+description = 'Playwright browser layer, buyer page objects, device emulation, axe-core scans and web scenarios.'
+
+dependencies {
+    api project(':core')
+    api libs.playwright
+    api libs.axe.playwright
+
+    testFixturesApi testFixtures(project(':core'))
+}

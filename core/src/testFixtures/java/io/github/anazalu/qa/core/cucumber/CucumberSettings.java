@@ -15,9 +15,9 @@ public final class CucumberSettings {
 
     /** Generic hooks shared by all modules. */
     public static final String CORE_GLUE = "io.github.anazalu.qa.core.hooks";
-    public static final String API_GLUE = "io.github.anazalu.qa.api.steps";
-    public static final String WEB_GLUE = "io.github.anazalu.qa.web.steps";
-    public static final String MOBILE_GLUE = "io.github.anazalu.qa.mobile.steps";
+    public static final String BUYER_API_GLUE = "io.github.anazalu.qa.buyer.api.steps";
+    public static final String BUYER_WEB_GLUE = "io.github.anazalu.qa.buyer.web.steps";
+    public static final String BUYER_MOBILE_GLUE = "io.github.anazalu.qa.buyer.mobile.steps";
 
     public static final String PLUGINS = "pretty, "
             + "html:build/reports/cucumber/cucumber.html, "

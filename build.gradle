@@ -1,12 +1,12 @@
-// Shared settings for all modules: core, api, web, mobile, e2e.
-// Module build files only add their own dependencies (and, for e2e and mobile, their own test task).
+// Shared settings for all modules: core, buyer-api, buyer-web, buyer-mobile, staff-api, staff-web, e2e.
+// Module build files only add their own dependencies (and, for e2e and buyer-mobile, their own test task).
 //
 // Test code layout in every module:
 //   src/testFixtures  reusable Cucumber steps, hooks and scenario-scoped state, shared with other modules
 //   src/test          the module's Cucumber runner and .feature files
 //
 // Test tasks:
-//   ./gradlew test         core unit tests + api + web scenarios (the default, also part of "build")
+//   ./gradlew test         core unit tests + buyer and staff API and web scenarios (the default, also part of "build")
 //   ./gradlew e2eTest      e2e journeys
 //   ./gradlew mobileTest   real-device scenarios (needs Appium)
 
@@ -23,7 +23,7 @@ buildscript {
 import org.gradle.api.services.BuildService
 import org.gradle.api.services.BuildServiceParameters
 
-def cucumberModules = ['api', 'web', 'mobile', 'e2e']
+def cucumberModules = ['buyer-api', 'buyer-web', 'buyer-mobile', 'staff-api', 'staff-web', 'e2e']
 
 // Loads the cucumber-reporting classes from the buildscript classpath when the report task runs. The classes are
 // looked up by name, not written as types, because editors (VS Code's Gradle support) don't see the buildscript
@@ -33,12 +33,12 @@ def reportClassLoader = buildscript.classLoader
 // The root project's version catalog, used in subprojects {} below (Gradle 10 drops implicit lookup of "libs").
 def catalog = libs
 
-// Modules whose scenarios run in parallel. Mobile stays sequential: one scenario per real device.
-def parallelModules = ['api', 'web', 'e2e']
+// Modules whose scenarios run in parallel. buyer-mobile stays sequential: one scenario per real device.
+def parallelModules = ['buyer-api', 'buyer-web', 'staff-api', 'staff-web', 'e2e']
 
 // Modules that start browsers. Their test tasks never run at the same time, so the number of
 // browsers stays at -Dthreads even though Gradle builds modules in parallel.
-def browserModules = ['web', 'e2e']
+def browserModules = ['buyer-web', 'staff-web', 'e2e']
 
 /** Lets only one browser test task run at a time (see browserModules). */
 abstract class BrowserSlot implements BuildService<BuildServiceParameters.None> {
@@ -50,7 +50,7 @@ def browserSlot = gradle.sharedServices.registerIfAbsent('browserSlot', BrowserS
 
 // Modules with real-device scenarios. Their test tasks never run at the same time: each run may start
 // its own Appium, and a device takes one session at a time ("./gradlew e2eTest mobileTest").
-def deviceModules = ['mobile', 'e2e']
+def deviceModules = ['buyer-mobile', 'e2e']
 
 /** Lets only one device test task run at a time (see deviceModules). */
 abstract class DeviceSlot implements BuildService<BuildServiceParameters.None> {
@@ -112,7 +112,7 @@ subprojects {
         def htmlReport = tasks.register('cucumberHtmlReport') {
             group = 'reporting'
             description = 'Builds the Cucumber HTML overview report (pie charts, screenshots) from cucumber.json.'
-            // Only after a test task of this module really ran (mobile and e2e disable "test"), so the
+            // Only after a test task of this module really ran (buyer-mobile and e2e disable "test"), so the
             // report never shows an old cucumber.json as new.
             onlyIf { cucumberJson.get().asFile.exists() && moduleTestTasks.any { it.state.didWork } }
             doLast {
@@ -189,6 +189,9 @@ tasks.register('cucumberReports', Copy) {
     group = 'reporting'
     description = 'Collects the Cucumber reports of all modules into build/reports/cucumber.'
     cucumberModules.each { name ->
+        // Without this order Gradle may copy first, i.e. collect the reports of the previous run.
+        def moduleTasks = project(":$name").tasks
+        mustRunAfter moduleTasks.named('clean'), moduleTasks.withType(Test), moduleTasks.named('cucumberHtmlReport')
         from(project(":$name").layout.buildDirectory.dir('reports/cucumber')) {
             into name
         }

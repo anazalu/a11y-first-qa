@@ -5,4 +5,7 @@ plugins {
 
 rootProject.name = 'a11y-first-qa'
 
-include 'core', 'api', 'web', 'mobile', 'e2e'
+include 'core'
+include 'buyer-api', 'buyer-web', 'buyer-mobile'
+include 'staff-api', 'staff-web'
+include 'e2e'

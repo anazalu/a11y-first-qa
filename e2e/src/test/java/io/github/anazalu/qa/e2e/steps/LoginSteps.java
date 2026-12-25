@@ -5,13 +5,13 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 import com.google.inject.Inject;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
-import io.github.anazalu.qa.api.steps.UserWorld;
-import io.github.anazalu.qa.api.model.NewUser;
-import io.github.anazalu.qa.web.driver.DeviceProfile;
-import io.github.anazalu.qa.web.driver.WebSession;
-import io.github.anazalu.qa.web.steps.WebWorld;
-import io.github.anazalu.qa.web.pages.AccountPage;
-import io.github.anazalu.qa.web.pages.LoginPage;
+import io.github.anazalu.qa.buyer.api.model.NewUser;
+import io.github.anazalu.qa.buyer.api.steps.UserWorld;
+import io.github.anazalu.qa.buyer.web.driver.DeviceProfile;
+import io.github.anazalu.qa.buyer.web.driver.WebSession;
+import io.github.anazalu.qa.buyer.web.pages.AccountPage;
+import io.github.anazalu.qa.buyer.web.pages.LoginPage;
+import io.github.anazalu.qa.buyer.web.steps.WebWorld;
 
 /**
  * Journey steps that need more than one module: the user comes from the API,

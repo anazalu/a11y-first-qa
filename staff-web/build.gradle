@@ -1,0 +1,8 @@
+description = 'Staff portal page objects and web scenarios. No code yet.'
+
+dependencies {
+    // For setup only. UI modules never depend on each other, so not on buyer-web.
+    api project(':staff-api')
+
+    testFixturesApi testFixtures(project(':staff-api'))
+}

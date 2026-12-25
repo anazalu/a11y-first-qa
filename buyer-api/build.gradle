@@ -1,0 +1,10 @@
+description = 'Buyer API clients (reusable by other modules for test data) and API scenarios with RestAssured.'
+
+dependencies {
+    api project(':core')
+    api libs.rest.assured
+    api platform(libs.jackson.bom)
+    api libs.jackson.databind
+
+    testFixturesApi testFixtures(project(':core'))
+}

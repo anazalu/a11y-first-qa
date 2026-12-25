@@ -5,22 +5,30 @@ An accessibility-first, mobile-first test automation framework for web sites wit
 
 Gradle 9 · Java 25 · Cucumber 8 (JUnit Platform) · RestAssured · Playwright · Appium · axe-core · Woodpecker
 
-Cucumber is the test runner for `api`, `web`, `mobile` and `e2e`, and it produces the reports.
+Cucumber is the test runner for every module except `core`, and it produces the reports.
 `core` keeps a few plain JUnit unit tests for the framework code itself.
 
 ## Modules
 
-| Module   | Main code (`src/main`)                          | Steps and hooks (`src/testFixtures`, shared)              | Runner + features (`src/test`) |
+The system under test has two sides: **buyer** (the shop) and **staff** (the staff portal). Each module tests one side
+through one kind of interface; `e2e` tests both sides together.
+
+| Module | Main code (`src/main`) | Steps and hooks (`src/testFixtures`, shared)              | Runner + features (`src/test`) |
 |----------|-------------------------------------------------|-----------------------------------------------------------|--------------------------------|
 | `core`   | Config, test data                               | Cucumber stack, `CucumberSettings`, `CoreHooks`, `CurrentScenario` | – (JUnit unit tests only) |
-| `api`    | RestAssured clients, models                     | `ApiSteps`, `ApiHooks`, `ApiWorld`, `UserWorld`           | `RunApiCucumberTest`, `@api` features |
-| `web`    | Playwright manager, device profiles, pages, axe | `WebSteps`, `AccessibilitySteps`, `WebHooks`, `WebWorld`  | `RunWebCucumberTest`, `@web` features |
-| `mobile` | Appium driver factory, mobile pages             | `MobileSteps`, `MobileHooks`, `MobileWorld`               | `RunMobileCucumberTest`, `@real-device` features |
+| `buyer-api` | RestAssured clients, models                     | `ApiSteps`, `ApiHooks`, `ApiWorld`, `UserWorld`           | `RunApiCucumberTest`, `@api` features |
+| `buyer-web` | Playwright manager, device profiles, pages, axe | `WebSteps`, `AccessibilitySteps`, `WebHooks`, `WebWorld`  | `RunWebCucumberTest`, `@web` features |
+| `buyer-mobile` | Appium driver factory, mobile pages       | `MobileSteps`, `MobileHooks`, `MobileWorld`               | `RunMobileCucumberTest`, `@real-device` features |
+| `staff-api` | no code yet | | |
+| `staff-web` | no code yet | | |
 | `e2e`    | –                                               | –                                                         | `RunCucumberTest`, journey steps, `@e2e` features |
 
 How it fits together:
-- Dependencies only go one way: `e2e -> api, web, mobile -> core`.
-- Every module has its own step definitions. In `api`, `web` and `mobile` they live in
+- **A scenario belongs to the module of what it checks, not of what it uses.** A browser scenario that creates its
+  user through the API is still a web scenario. `e2e` is only for checking that several parts work together.
+- Dependencies only go one way: `e2e -> buyer-*, staff-* -> core`. UI modules never depend on each other. A module may
+  depend on an API module for test setup, for example `staff-api -> buyer-api`: only a buyer can place an order.
+- Every module has its own step definitions. In the buyer and staff modules they live in
   `src/testFixtures/.../steps` (Gradle test fixtures), so `e2e` can reuse them. Steps that combine
   several modules live in `e2e/src/test/.../e2e/steps`.
 - A module's runner uses the core hooks + its own steps; the `e2e` runner uses the steps of every module
@@ -65,13 +73,13 @@ Keep passwords and tokens out of the properties files; pass them as CI secrets.
 
 ## Running tests
 
-`./gradlew test` (and `./gradlew build`) runs only the fast, self-contained suites: `core` unit tests,
-`api` and `web`. Journeys and real devices have their own tasks:
+`./gradlew test` (and `./gradlew build`) runs only the fast, self-contained suites: `core` unit tests
+and the API and web scenarios. Journeys and real devices have their own tasks:
 
 ```bash
-./gradlew test                                          # core + API + web scenarios
-./gradlew :api:test                                     # API scenarios only
-./gradlew :web:test -Dbrowser=webkit -Dheadless=false   # Safari engine, visible browser
+./gradlew test                                          # core + API + web scenarios, buyer and staff
+./gradlew :buyer-api:test                               # Buyer API scenarios only
+./gradlew :buyer-web:test -Dbrowser=webkit -Dheadless=false   # Safari engine, visible browser
 ./gradlew e2eTest -Dcucumber.filter.tags=@smoke         # Journeys, filtered by tag
 ./gradlew test -Dcucumber.filter.tags="@smoke and not @wip"
 ./gradlew mobileTest -Dappium.url=http://127.0.0.1:4723 -Dplatform=android -Dudid=<device id>
@@ -82,15 +90,15 @@ Use tags, not `--tests`, to choose scenarios.
 
 ## Parallel execution
 
-Scenarios in `api`, `web` and `e2e` run in parallel, 4 at a time by default:
+Scenarios in all modules except `buyer-mobile` run in parallel, 4 at a time by default:
 
 ```bash
 ./gradlew test -Dthreads=8    # more scenarios at once
 ./gradlew test -Dthreads=1    # one by one, easier to debug
 ```
 
-- `mobile` always runs one scenario at a time: each scenario needs a real phone.
-- Gradle also builds modules in parallel. The `web` and `e2e` test tasks never run at the same time,
+- `buyer-mobile` always runs one scenario at a time: each scenario needs a real phone.
+- Gradle also builds modules in parallel. The `buyer-web`, `staff-web` and `e2e` test tasks never run at the same time,
   so there are at most `threads` browsers open.
 - Parallel runs are safe because nothing is shared between scenarios: each thread has its own Playwright and
   browser, each scenario its own browser context, Guice state and unique test data (`TestData`).

@@ -1,0 +1,8 @@
+description = 'Staff API clients and API scenarios with RestAssured. No code yet.'
+
+dependencies {
+    // For setup only: staff need an order to work on, and only a buyer can place one.
+    api project(':buyer-api')
+
+    testFixturesApi testFixtures(project(':buyer-api'))
+}

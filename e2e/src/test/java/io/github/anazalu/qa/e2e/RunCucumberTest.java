@@ -17,9 +17,9 @@ import org.junit.platform.suite.api.Suite;
 @SelectClasspathResource("features")
 @ConfigurationParameter(key = GLUE_PROPERTY_NAME,
         value = CucumberSettings.CORE_GLUE + ","
-                + CucumberSettings.API_GLUE + ","
-                + CucumberSettings.WEB_GLUE + ","
-                + CucumberSettings.MOBILE_GLUE + ","
+                + CucumberSettings.BUYER_API_GLUE + ","
+                + CucumberSettings.BUYER_WEB_GLUE + ","
+                + CucumberSettings.BUYER_MOBILE_GLUE + ","
                 + "io.github.anazalu.qa.e2e.steps")
 @ConfigurationParameter(key = PLUGIN_PROPERTY_NAME, value = CucumberSettings.PLUGINS)
 @ConfigurationParameter(key = PLUGIN_PUBLISH_QUIET_PROPERTY_NAME, value = "true")

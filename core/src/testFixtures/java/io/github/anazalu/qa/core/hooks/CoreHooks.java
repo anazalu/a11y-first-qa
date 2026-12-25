@@ -12,7 +12,7 @@ import org.slf4j.LoggerFactory;
 /**
  * Generic hooks used by every module. Module-specific hooks (closing the browser, quitting
  * Appium, deleting test data) live in each module's steps package, because core must not
- * depend on web, api or mobile.
+ * depend on the buyer or staff modules.
  *
  * Tag conventions: @api, @web, @e2e, @real-device. A scenario whose environment isn't
  * configured is skipped, not failed, so a fresh clone builds green.

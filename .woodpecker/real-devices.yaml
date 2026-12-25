@@ -25,7 +25,7 @@ steps:
       UDID:
         from_secret: android_udid
     commands:
-      - ./gradlew --no-daemon :mobile:mobileTest
+      - ./gradlew --no-daemon :buyer-mobile:mobileTest
 
   - name: ios-safari
     image: bash
@@ -38,4 +38,4 @@ steps:
       UDID:
         from_secret: ios_udid
     commands:
-      - ./gradlew --no-daemon :mobile:mobileTest
+      - ./gradlew --no-daemon :buyer-mobile:mobileTest

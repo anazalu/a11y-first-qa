@@ -18,7 +18,7 @@ steps:
       API_BASE_URL:
         from_secret: api_base_url
     commands:
-      - ./gradlew --no-daemon :api:test :web:test :e2e:e2eTest
+      - ./gradlew --no-daemon :buyer-api:test :staff-api:test :buyer-web:test :staff-web:test :e2e:e2eTest
 
   - name: webkit
     image: mcr.microsoft.com/playwright/java:v1.65.1-noble
@@ -31,4 +31,4 @@ steps:
       API_BASE_URL:
         from_secret: api_base_url
     commands:
-      - ./gradlew --no-daemon :web:test :e2e:e2eTest
+      - ./gradlew --no-daemon :buyer-web:test :staff-web:test :e2e:e2eTest

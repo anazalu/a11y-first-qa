@@ -27,7 +27,7 @@ steps:
       API_BASE_URL:
         from_secret: api_base_url
     commands:
-      - ./gradlew --no-daemon :api:test -Dcucumber.filter.tags=@smoke
+      - ./gradlew --no-daemon :buyer-api:test :staff-api:test -Dcucumber.filter.tags=@smoke
 
   - name: web-and-accessibility
     image: mcr.microsoft.com/playwright/java:v1.65.1-noble
@@ -39,4 +39,4 @@ steps:
       API_BASE_URL:
         from_secret: api_base_url
     commands:
-      - ./gradlew --no-daemon :web:test :e2e:e2eTest -Dcucumber.filter.tags=@smoke
+      - ./gradlew --no-daemon :buyer-web:test :staff-web:test :e2e:e2eTest -Dcucumber.filter.tags=@smoke

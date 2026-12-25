@@ -1,14 +1,18 @@
-description = 'Cucumber business journeys that combine api, web and mobile (BE + FE).'
+description = 'Cucumber business journeys that combine buyer and staff, API and UI.'
 
 dependencies {
-    testImplementation project(':api')
-    testImplementation project(':web')
-    testImplementation project(':mobile')
+    testImplementation project(':buyer-api')
+    testImplementation project(':buyer-web')
+    testImplementation project(':buyer-mobile')
+    testImplementation project(':staff-api')
+    testImplementation project(':staff-web')
 
     // Reuses the hooks, steps and scenario state of the other modules.
-    testImplementation testFixtures(project(':api'))
-    testImplementation testFixtures(project(':web'))
-    testImplementation testFixtures(project(':mobile'))
+    testImplementation testFixtures(project(':buyer-api'))
+    testImplementation testFixtures(project(':buyer-web'))
+    testImplementation testFixtures(project(':buyer-mobile'))
+    testImplementation testFixtures(project(':staff-api'))
+    testImplementation testFixtures(project(':staff-web'))
 }
 
 // Journeys are slower and need the whole environment, so they are not part of "./gradlew test" or "build".
